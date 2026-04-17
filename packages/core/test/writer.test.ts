@@ -1,6 +1,8 @@
 import { describe, it, expect, afterEach } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { tmpdir } from "node:os";
+import { readFileSync as fsRead, rmSync } from "node:fs";
 import { makeTmpNotes } from "./fixtures.js";
 import { atomicWriteFile, withFileLock } from "../src/writer.js";
 
@@ -27,5 +29,19 @@ describe("writer — withFileLock", () => {
       withFileLock(path, async () => { order.push("B-start"); order.push("B-end"); }),
     ]);
     expect(order).toEqual(["A-start", "A-end", "B-start", "B-end"]);
+  });
+});
+
+describe("writer — audit log", () => {
+  it("appends one JSON line per audited write", async () => {
+    const { writeAudit } = await import("../src/writer.js");
+    const tmpLog = join(tmpdir(), `mudro-audit-${Date.now()}.log`);
+    (globalThis as unknown as { __MUDROVACKY_AUDIT_PATH__?: string }).__MUDROVACKY_AUDIT_PATH__ = tmpLog;
+    writeAudit({ tool: "test_tool", id: "x/y", file: "a.md", diff: "+hello" });
+    writeAudit({ tool: "test_tool", id: "x/y", file: "b.md", diff: "+world" });
+    const lines = fsRead(tmpLog, "utf8").trim().split("\n");
+    expect(lines).toHaveLength(2);
+    expect(JSON.parse(lines[0]!)).toMatchObject({ tool: "test_tool", file: "a.md" });
+    rmSync(tmpLog);
   });
 });
