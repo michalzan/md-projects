@@ -51,3 +51,22 @@ describe("parser — phase", () => {
     expect(s.phase).toBeUndefined();
   });
 });
+
+describe("parser — checkboxes", () => {
+  it("counts done vs total across all md files", () => {
+    const { root, cleanup } = makeTmpNotes({
+      "p/a.md": "- [x] one\n- [ ] two\n- [ ] three",
+      "p/b.md": "- [x] four",
+    });
+    cleanupFns.push(cleanup);
+    const s = parseProjectStatus(join(root, "p"), ["a.md", "b.md"]);
+    expect(s.checkboxes).toEqual({ done: 2, total: 4 });
+  });
+
+  it("returns undefined when no checkboxes exist", () => {
+    const { root, cleanup } = makeTmpNotes({ "p/a.md": "no boxes" });
+    cleanupFns.push(cleanup);
+    const s = parseProjectStatus(join(root, "p"), ["a.md"]);
+    expect(s.checkboxes).toBeUndefined();
+  });
+});

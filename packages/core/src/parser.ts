@@ -11,11 +11,24 @@ export function parseProjectStatus(projectPath: string, files: string[]): Projec
   return {
     lastActivity,
     phase: extractPhase(projectPath, files),
+    checkboxes: extractCheckboxes(projectPath, files),
   };
 }
 
 function readMd(projectPath: string, file: string): string {
   return readFileSync(join(projectPath, file), "utf8");
+}
+
+function extractCheckboxes(projectPath: string, files: string[]): { done: number; total: number } | undefined {
+  let done = 0, total = 0;
+  for (const f of files) {
+    const body = readMd(projectPath, f);
+    for (const m of body.matchAll(/^\s*[-*]\s+\[([ xX])\]/gm)) {
+      total++;
+      if (m[1] === "x" || m[1] === "X") done++;
+    }
+  }
+  return total === 0 ? undefined : { done, total };
 }
 
 const PHASE_FILE_PRIORITY = ["README.md", "tech-spec.md", "design-brief.md"];
