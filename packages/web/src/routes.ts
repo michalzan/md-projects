@@ -4,7 +4,7 @@ import { serveStatic } from "@hono/node-server/serve-static";
 import { discoverProjects } from "@mudrovacky/core";
 import { SSEHub } from "./sse.js";
 
-export type AppDeps = { notesDir: string; hub: SSEHub };
+export type AppDeps = { notesDir: string; hub: SSEHub; publicDir: string };
 
 export function buildApp(deps: AppDeps): Hono {
   const app = new Hono();
@@ -25,6 +25,7 @@ export function buildApp(deps: AppDeps): Hono {
     });
   }));
 
-  app.get("/*", serveStatic({ root: "./packages/web/public" }));
+  app.get("/", serveStatic({ root: deps.publicDir, path: "index.html" }));
+  app.get("/*", serveStatic({ root: deps.publicDir }));
   return app;
 }
