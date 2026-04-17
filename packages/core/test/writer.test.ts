@@ -71,3 +71,20 @@ describe("writer — appendBuildLogEntry", () => {
     expect(firstIdx).toBeLessThan(secondIdx);
   });
 });
+
+describe("writer — toggleCheckbox", () => {
+  it("flips [ ] to [x]", async () => {
+    const { root, cleanup } = makeTmpNotes({ "a.md": "- [ ] one\n- [ ] two\n" });
+    cleanupFns.push(cleanup);
+    const { toggleCheckbox } = await import("../src/writer.js");
+    await toggleCheckbox({ filePath: join(root, "a.md"), line: 1 });
+    expect(readFileSync(join(root, "a.md"), "utf8")).toBe("- [x] one\n- [ ] two\n");
+  });
+
+  it("rejects when line is not a checkbox", async () => {
+    const { root, cleanup } = makeTmpNotes({ "a.md": "hello\n" });
+    cleanupFns.push(cleanup);
+    const { toggleCheckbox } = await import("../src/writer.js");
+    await expect(toggleCheckbox({ filePath: join(root, "a.md"), line: 1 })).rejects.toThrow(/checkbox/i);
+  });
+});
