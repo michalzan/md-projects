@@ -133,3 +133,37 @@ describe("writer — addIssue", () => {
     expect(body.indexOf("fixed")).toBeLessThan(body.indexOf("new"));
   });
 });
+
+import { existsSync as fsExists2 } from "node:fs";
+
+describe("writer — side actions", () => {
+  it("markProjectInactive sets Status and appends history line", async () => {
+    const { root, cleanup } = makeTmpNotes({ "README.md": "# P\n\nStatus: Active\n" });
+    cleanupFns.push(cleanup);
+    const { markProjectInactive } = await import("../src/writer.js");
+    await markProjectInactive({ readmePath: join(root, "README.md"), reason: "shelved", date: "2026-04-17" });
+    const body = readFileSync(join(root, "README.md"), "utf8");
+    expect(body).toContain("Status: Inactive");
+    expect(body).toContain("## Status history");
+    expect(body).toContain("2026-04-17");
+    expect(body).toContain("shelved");
+  });
+
+  it("archiveDeadEnd wraps line range in ~~...~~", async () => {
+    const { root, cleanup } = makeTmpNotes({ "a.md": "line one\nline two\nline three\n" });
+    cleanupFns.push(cleanup);
+    const { archiveDeadEnd } = await import("../src/writer.js");
+    await archiveDeadEnd({ filePath: join(root, "a.md"), lineRange: [2, 2] });
+    expect(readFileSync(join(root, "a.md"), "utf8")).toBe("line one\n~~line two~~\nline three\n");
+  });
+
+  it("bumpVersion renames design-v2.md -> design-v3.md", async () => {
+    const { root, cleanup } = makeTmpNotes({ "design-v2.md": "content\n" });
+    cleanupFns.push(cleanup);
+    const { bumpVersion } = await import("../src/writer.js");
+    const newPath = await bumpVersion({ filePath: join(root, "design-v2.md"), newVersion: 3 });
+    expect(newPath).toBe(join(root, "design-v3.md"));
+    expect(fsExists2(join(root, "design-v2.md"))).toBe(false);
+    expect(readFileSync(join(root, "design-v3.md"), "utf8")).toBe("content\n");
+  });
+});
