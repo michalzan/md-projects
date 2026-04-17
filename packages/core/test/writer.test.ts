@@ -109,3 +109,27 @@ describe("writer — setStatus", () => {
     expect(body).toMatch(/# Title\n\nStatus: Concept\n/);
   });
 });
+
+describe("writer — addIssue", () => {
+  it("creates issues table when missing", async () => {
+    const { root, cleanup } = makeTmpNotes({ "README.md": "# P\n" });
+    cleanupFns.push(cleanup);
+    const { addIssue } = await import("../src/writer.js");
+    await addIssue({ filePath: join(root, "README.md"), problem: "gasket leaks", date: "2026-04-17" });
+    const body = readFileSync(join(root, "README.md"), "utf8");
+    expect(body).toContain("## Issues");
+    expect(body).toContain("| Date | Problem | Solution |");
+    expect(body).toContain("| 2026-04-17 | gasket leaks |  |");
+  });
+
+  it("appends row to existing table", async () => {
+    const initial = "# P\n\n## Issues\n\n| Date | Problem | Solution |\n|---|---|---|\n| 2025-01-01 | x | fixed |\n";
+    const { root, cleanup } = makeTmpNotes({ "README.md": initial });
+    cleanupFns.push(cleanup);
+    const { addIssue } = await import("../src/writer.js");
+    await addIssue({ filePath: join(root, "README.md"), problem: "new", date: "2026-04-17" });
+    const body = readFileSync(join(root, "README.md"), "utf8");
+    expect(body).toContain("| 2026-04-17 | new |  |");
+    expect(body.indexOf("fixed")).toBeLessThan(body.indexOf("new"));
+  });
+});
