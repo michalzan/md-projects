@@ -1,0 +1,43 @@
+:root {
+  --bg: #0d1117;
+  --bg-card: #161b22;
+  --fg: #c9d1d9;
+  --fg-muted: #7d8590;
+  --accent: #58a6ff;
+  --ok: #3fb950;
+  --warn: #d29922;
+  --err: #f85149;
+}
+[data-theme="light"] {
+  --bg: #fafafa;
+  --bg-card: #ffffff;
+  --fg: #1a1a1a;
+  --fg-muted: #666;
+  --accent: #2563eb;
+  --ok: #16a34a;
+  --warn: #b45309;
+  --err: #dc2626;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: var(--bg); color: var(--fg); font: 13px/1.4 -apple-system, system-ui, sans-serif; }
+header { position: sticky; top: 0; display: flex; align-items: center; gap: 1rem; padding: 0.6rem 1rem; background: var(--bg); border-bottom: 1px solid var(--bg-card); z-index: 10; }
+.brand { font-weight: 700; color: var(--accent); }
+.meta { color: var(--fg-muted); flex: 1; font-size: 12px; }
+#theme-toggle { background: none; border: 1px solid var(--fg-muted); color: var(--fg); cursor: pointer; padding: 0.2rem 0.5rem; border-radius: 4px; }
+main { padding: 0.5rem 1rem 2rem; }
+.domain { margin-top: 1rem; }
+.domain > h2 { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: var(--fg-muted); margin: 0 0 0.4rem; }
+.subdomain { font-size: 10px; color: var(--fg-muted); margin: 0.3rem 0 0.3rem 0.5rem; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0.5rem; }
+.card { background: var(--bg-card); border-left: 3px solid var(--fg-muted); padding: 0.5rem 0.7rem; border-radius: 3px; }
+.card.phase-build { border-left-color: var(--accent); }
+.card.phase-research { border-left-color: var(--warn); }
+.card.phase-concept { border-left-color: var(--fg-muted); }
+.card.phase-inactive { opacity: 0.5; }
+.card h3 { margin: 0; font-size: 13px; font-weight: 600; }
+.card .phase { color: var(--fg-muted); font-size: 11px; margin-top: 2px; }
+.card .progress { background: var(--bg); height: 3px; border-radius: 2px; overflow: hidden; margin: 4px 0; }
+.card .progress > div { background: var(--ok); height: 100%; }
+.card .next { color: var(--fg); font-size: 11px; }
+.card .foot { color: var(--fg-muted); font-size: 10px; margin-top: 3px; }
+.card .issues { color: var(--err); }
