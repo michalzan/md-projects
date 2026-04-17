@@ -1,7 +1,8 @@
-import { readdirSync, statSync, readFileSync, existsSync } from "node:fs";
+import { readdirSync, readFileSync, existsSync } from "node:fs";
 import { join, relative } from "node:path";
 import type { Project } from "./types.js";
 import { isBlacklisted } from "./blacklist.js";
+import { parseProjectStatus } from "./parser.js";
 
 type DirEntry = { name: string; isDir: boolean };
 
@@ -36,14 +37,15 @@ function dirHasMdRecursive(path: string): boolean {
 function makeProject(root: string, projectPath: string, domain: string, subdomain?: string): Project {
   const rel = relative(root, projectPath);
   const name = rel.split("/").pop()!;
+  const files = mdFilesIn(projectPath);
   return {
     id: rel,
     name,
     domain,
     subdomain,
     path: projectPath,
-    files: mdFilesIn(projectPath),
-    status: { lastActivity: statSync(projectPath).mtime },
+    files,
+    status: parseProjectStatus(projectPath, files),
   };
 }
 

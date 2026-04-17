@@ -141,3 +141,15 @@ describe("discoverProjects — end-to-end real-ish structure", () => {
     ]);
   });
 });
+
+describe("discoverProjects — includes parsed status", () => {
+  it("populates status fields on every discovered project", () => {
+    const { root, cleanup } = makeTmpNotes({
+      "p/README.md": "Status: Build phase\n\n- [x] a\n- [ ] b\n",
+    });
+    cleanupFns.push(cleanup);
+    const [proj] = discoverProjects(root);
+    expect(proj!.status.phase).toBe("Build phase");
+    expect(proj!.status.checkboxes).toEqual({ done: 1, total: 2 });
+  });
+});
