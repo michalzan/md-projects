@@ -45,3 +45,29 @@ describe("writer — audit log", () => {
     rmSync(tmpLog);
   });
 });
+
+describe("writer — appendBuildLogEntry", () => {
+  it("creates build-log.md with header when missing", async () => {
+    const { root, cleanup } = makeTmpNotes({});
+    cleanupFns.push(cleanup);
+    const { appendBuildLogEntry } = await import("../src/writer.js");
+    await appendBuildLogEntry({ projectPath: root, text: "hello", date: "2026-04-17" });
+    const body = readFileSync(join(root, "build-log.md"), "utf8");
+    expect(body).toContain("# Build Log");
+    expect(body).toContain("### 2026-04-17");
+    expect(body).toContain("hello");
+  });
+
+  it("appends to existing file preserving order", async () => {
+    const { root, cleanup } = makeTmpNotes({
+      "build-log.md": "# Build Log\n\n### 2025-01-01\n\nfirst\n",
+    });
+    cleanupFns.push(cleanup);
+    const { appendBuildLogEntry } = await import("../src/writer.js");
+    await appendBuildLogEntry({ projectPath: root, text: "second", date: "2025-02-02" });
+    const body = readFileSync(join(root, "build-log.md"), "utf8");
+    const firstIdx = body.indexOf("first");
+    const secondIdx = body.indexOf("second");
+    expect(firstIdx).toBeLessThan(secondIdx);
+  });
+});
