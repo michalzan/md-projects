@@ -1,4 +1,4 @@
-import { readdirSync, statSync } from "node:fs";
+import { readdirSync, statSync, readFileSync, existsSync } from "node:fs";
 import { join, relative } from "node:path";
 import type { Project } from "./types.js";
 import { isBlacklisted } from "./blacklist.js";
@@ -47,8 +47,32 @@ function makeProject(root: string, projectPath: string, domain: string, subdomai
   };
 }
 
-function walk(root: string, path: string, domain: string, subdomain: string | undefined, out: Project[]): void {
-  const subProjectDirs = nonBlacklistSubdirsWithMd(path);
+function globToRegex(glob: string): RegExp {
+  const re = glob
+    .replace(/[.+^${}()|[\]\\]/g, "\\$&")
+    .replace(/\*\*/g, "§§")
+    .replace(/\*/g, "[^/]*")
+    .replace(/§§/g, ".*")
+    .replace(/\?/g, ".");
+  return new RegExp(`^${re}$`);
+}
+
+function loadIgnore(root: string): (relPath: string) => boolean {
+  const path = join(root, ".mudrovackyignore");
+  if (!existsSync(path)) return () => false;
+  const patterns = readFileSync(path, "utf8")
+    .split("\n")
+    .map(l => l.trim())
+    .filter(l => l && !l.startsWith("#"));
+  const regexes = patterns.map(globToRegex);
+  return (relPath: string) => regexes.some(re => re.test(relPath));
+}
+
+function walk(root: string, path: string, domain: string, subdomain: string | undefined, out: Project[], ignore: (r: string) => boolean): void {
+  const subProjectDirs = nonBlacklistSubdirsWithMd(path).filter(s => {
+    const rel = relative(root, join(path, s));
+    return !ignore(rel) && !ignore(`${rel}/**`);
+  });
   if (subProjectDirs.length === 0) {
     // leaf project
     if (dirHasMdRecursive(path)) out.push(makeProject(root, path, domain, subdomain));
@@ -58,24 +82,29 @@ function walk(root: string, path: string, domain: string, subdomain: string | un
   for (const sub of subProjectDirs) {
     const childPath = join(path, sub);
     const childSubdomain = subdomain ?? (path === join(root, domain) ? undefined : relative(join(root, domain), path));
-    const subSubdomains = nonBlacklistSubdirsWithMd(childPath);
+    const subSubdomains = nonBlacklistSubdirsWithMd(childPath).filter(s => {
+      const rel = relative(root, join(childPath, s));
+      return !ignore(rel) && !ignore(`${rel}/**`);
+    });
     if (subSubdomains.length === 0) {
       out.push(makeProject(root, childPath, domain, childSubdomain));
     } else {
       const nextSubdomain = childSubdomain ? `${childSubdomain}/${sub}` : sub;
       for (const leaf of subSubdomains) {
-        walk(root, join(childPath, leaf), domain, nextSubdomain, out);
+        walk(root, join(childPath, leaf), domain, nextSubdomain, out, ignore);
       }
     }
   }
 }
 
 export function discoverProjects(root: string): Project[] {
+  const ignore = loadIgnore(root);
   const out: Project[] = [];
   for (const entry of listDir(root)) {
     if (!entry.isDir || isBlacklisted(entry.name)) continue;
+    if (ignore(entry.name) || ignore(`${entry.name}/**`)) continue;
     const domainPath = join(root, entry.name);
-    const subs = nonBlacklistSubdirsWithMd(domainPath);
+    const subs = nonBlacklistSubdirsWithMd(domainPath).filter(s => !ignore(`${entry.name}/${s}`) && !ignore(`${entry.name}/${s}/**`));
     if (subs.length === 0) {
       // domain-as-project (e.g. heat-pump)
       if (dirHasMdRecursive(domainPath)) {
@@ -85,7 +114,7 @@ export function discoverProjects(root: string): Project[] {
         });
       }
     } else {
-      walk(root, domainPath, entry.name, undefined, out);
+      walk(root, domainPath, entry.name, undefined, out, ignore);
     }
   }
   return out.sort((a, b) => a.id.localeCompare(b.id));

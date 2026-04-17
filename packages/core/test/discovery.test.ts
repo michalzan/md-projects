@@ -77,3 +77,18 @@ describe("discoverProjects — sub-domain", () => {
     }
   });
 });
+
+describe("discoverProjects — .mudrovackyignore", () => {
+  it("excludes paths matching ignore globs", () => {
+    const { root, cleanup } = makeTmpNotes({
+      ".mudrovackyignore": "wargaming/**\n",
+      "bikes/vulcan/tech-spec.md": "#",
+      "wargaming/trench/army.md": "#",
+      "wargaming/wh40k/list.md": "#",
+    });
+    cleanupFns.push(cleanup);
+
+    const ids = discoverProjects(root).map(p => p.id);
+    expect(ids).toEqual(["bikes/vulcan"]);
+  });
+});
