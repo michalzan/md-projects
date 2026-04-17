@@ -89,9 +89,13 @@ dist/
 .superpowers/
 coverage/
 *.tsbuildinfo
+.env
+.env.*
 ```
 
 - [ ] **Step 3: Write `package.json`**
+
+Root scripts fan out to workspaces via `--workspaces --if-present`. No root aggregator `tsconfig.json` needed — each package owns its `build`/`typecheck`/`test`.
 
 ```json
 {
@@ -102,17 +106,17 @@ coverage/
   "engines": { "node": ">=20" },
   "workspaces": ["packages/*"],
   "scripts": {
-    "build": "tsc -b",
-    "typecheck": "tsc -b --noEmit",
-    "test": "vitest run",
+    "build": "npm run build --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm test --workspaces --if-present",
     "dev": "npm run dev -w @mudrovacky/web",
     "start": "npm run start -w @mudrovacky/web",
     "mcp": "npm run start -w @mudrovacky/mcp"
   },
   "devDependencies": {
-    "@types/node": "^22.0.0",
+    "@types/node": "^20.0.0",
     "tsx": "^4.19.0",
-    "typescript": "^5.5.0",
+    "typescript": "^5.6.0",
     "vitest": "^2.0.0"
   }
 }
