@@ -14,11 +14,40 @@ export function parseProjectStatus(projectPath: string, files: string[]): Projec
     checkboxes: extractCheckboxes(projectPath, files),
     nextAction: extractNextAction(projectPath, files),
     recentBuildLog: extractRecentBuildLog(projectPath, files),
+    openIssues: extractOpenIssues(projectPath, files),
   };
 }
 
 function readMd(projectPath: string, file: string): string {
   return readFileSync(join(projectPath, file), "utf8");
+}
+
+function extractOpenIssues(projectPath: string, files: string[]): number | undefined {
+  let open = 0;
+  let foundTable = false;
+  for (const f of files) {
+    const body = readMd(projectPath, f);
+    const lines = body.split("\n");
+    for (let i = 0; i < lines.length - 1; i++) {
+      const header = lines[i]!;
+      const sep = lines[i + 1]!;
+      if (!/^\|/.test(header) || !/^\|[-:| ]+\|?\s*$/.test(sep)) continue;
+      const cols = header.split("|").map(c => c.trim().toLowerCase()).filter(c => c !== "");
+      const solIdx = cols.findIndex(c => c === "solution" || c === "resolution");
+      if (solIdx < 0) continue;
+      const problemLike = cols.some(c => c.includes("problem") || c.includes("issue"));
+      if (!problemLike) continue;
+      foundTable = true;
+      for (let j = i + 2; j < lines.length; j++) {
+        const row = lines[j]!;
+        if (!/^\|/.test(row)) break;
+        const cells = row.split("|").map(c => c.trim()).filter((_, idx, arr) => idx > 0 && idx < arr.length - 1);
+        const sol = cells[solIdx] ?? "";
+        if (sol === "" || sol === "-") open++;
+      }
+    }
+  }
+  return foundTable ? open : undefined;
 }
 
 function extractRecentBuildLog(projectPath: string, files: string[]): { date: string; preview: string } | undefined {

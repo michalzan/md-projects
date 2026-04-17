@@ -114,3 +114,24 @@ describe("parser — recentBuildLog", () => {
     expect(s.recentBuildLog?.preview.startsWith("Second work. Measured")).toBe(true);
   });
 });
+
+describe("parser — openIssues", () => {
+  it("counts rows where Solution cell is empty or -", () => {
+    const { root, cleanup } = makeTmpNotes({
+      "p/build-log.md": [
+        "## Issues",
+        "",
+        "| Date | Problem | Solution |",
+        "|---|---|---|",
+        "| 2025-01-01 | first | fixed it |",
+        "| 2025-02-02 | second |   |",
+        "| 2025-03-03 | third | - |",
+        "| 2025-04-04 | fourth | resolved |",
+        "",
+      ].join("\n"),
+    });
+    cleanupFns.push(cleanup);
+    const s = parseProjectStatus(join(root, "p"), ["build-log.md"]);
+    expect(s.openIssues).toBe(2);
+  });
+});
