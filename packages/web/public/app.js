@@ -21,47 +21,34 @@ async function initialFetch() {
 }
 function render() {
     countEl.textContent = String(state.size);
-    const byDomain = new Map();
-    for (const p of [...state.values()].sort((a, b) => a.id.localeCompare(b.id))) {
-        if (!byDomain.has(p.domain))
-            byDomain.set(p.domain, new Map());
-        const inner = byDomain.get(p.domain);
-        if (!inner.has(p.subdomain))
-            inner.set(p.subdomain, []);
-        inner.get(p.subdomain).push(p);
-    }
+    const projects = [...state.values()].sort((a, b) => a.id.localeCompare(b.id));
     appEl.innerHTML = "";
-    for (const [domain, subMap] of byDomain) {
-        const section = document.createElement("section");
-        section.className = "domain";
-        section.innerHTML = `<h2>${domain}</h2>`;
-        for (const [sub, projects] of subMap) {
-            if (sub)
-                section.insertAdjacentHTML("beforeend", `<div class="subdomain">↳ ${sub}</div>`);
-            const grid = document.createElement("div");
-            grid.className = "grid";
-            projects.forEach(p => grid.appendChild(renderCard(p)));
-            section.appendChild(grid);
-        }
-        appEl.appendChild(section);
-    }
+    const grid = document.createElement("div");
+    grid.className = "grid";
+    projects.forEach(p => grid.appendChild(renderCard(p)));
+    appEl.appendChild(grid);
 }
 function renderCard(p) {
     const card = document.createElement("article");
-    card.className = `card phase-${phaseClass(p.status.phase)}`;
+    card.className = `card phase-${phaseClass(p.status.phase)} domain-${domainSlug(p.domain)}`;
     card.dataset.projectId = p.id;
+    const location = p.subdomain ? `${p.domain} / ${p.subdomain}` : p.domain;
     card.innerHTML = `
+    <div class="domain-label">${escape(location)}</div>
     <h3>${escape(p.name)}</h3>
     ${p.status.phase ? `<div class="phase">${escape(p.status.phase)}</div>` : ""}
     ${p.status.checkboxes ? `
       <div class="progress"><div style="width:${Math.round(100 * p.status.checkboxes.done / Math.max(1, p.status.checkboxes.total))}%"></div></div>` : ""}
     ${p.status.nextAction ? `<div class="next">→ ${escape(truncate(p.status.nextAction, 60))}</div>` : ""}
     <div class="foot">
-      ${p.status.openIssues ? `<span class="issues">⚠ ${p.status.openIssues} issues</span> · ` : ""}
+      ${p.status.openIssues ? `<span class="issues">⚠ ${p.status.openIssues}</span> · ` : ""}
       ${timeAgo(new Date(p.status.lastActivity))}
     </div>
   `;
     return card;
+}
+function domainSlug(domain) {
+    return domain.replace(/[^a-z0-9]/gi, "-").toLowerCase();
 }
 function phaseClass(phase) {
     if (!phase)

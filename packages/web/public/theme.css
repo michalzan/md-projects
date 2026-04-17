@@ -24,20 +24,18 @@ header { position: sticky; top: 0; display: flex; align-items: center; gap: 1rem
 .brand { font-weight: 700; color: var(--accent); }
 .meta { color: var(--fg-muted); flex: 1; font-size: 12px; }
 #theme-toggle { background: none; border: 1px solid var(--fg-muted); color: var(--fg); cursor: pointer; padding: 0.2rem 0.5rem; border-radius: 4px; }
-main { padding: 0.5rem 1rem 2rem; }
-.domain { margin-top: 1rem; }
-.domain > h2 { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: var(--fg-muted); margin: 0 0 0.4rem; }
-.subdomain { font-size: 10px; color: var(--fg-muted); margin: 0.3rem 0 0.3rem 0.5rem; }
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0.5rem; }
-.card { background: var(--bg-card); border-left: 3px solid var(--fg-muted); padding: 0.5rem 0.7rem; border-radius: 3px; }
+main { padding: 0.5rem 0.75rem 1rem; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 0.4rem; }
+.card { background: var(--bg-card); border-left: 3px solid var(--fg-muted); padding: 0.4rem 0.55rem; border-radius: 3px; min-height: 90px; display: flex; flex-direction: column; }
 .card.phase-build { border-left-color: var(--accent); }
 .card.phase-research { border-left-color: var(--warn); }
 .card.phase-concept { border-left-color: var(--fg-muted); }
-.card.phase-inactive { opacity: 0.5; }
-.card h3 { margin: 0; font-size: 13px; font-weight: 600; }
-.card .phase { color: var(--fg-muted); font-size: 11px; margin-top: 2px; }
-.card .progress { background: var(--bg); height: 3px; border-radius: 2px; overflow: hidden; margin: 4px 0; }
+.card.phase-inactive { opacity: 0.45; }
+.card .domain-label { font-size: 9px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--fg-muted); margin-bottom: 1px; }
+.card h3 { margin: 0; font-size: 12px; font-weight: 600; line-height: 1.2; }
+.card .phase { color: var(--fg-muted); font-size: 10px; margin-top: 2px; }
+.card .progress { background: var(--bg); height: 2px; border-radius: 1px; overflow: hidden; margin: 3px 0; }
 .card .progress > div { background: var(--ok); height: 100%; }
-.card .next { color: var(--fg); font-size: 11px; }
-.card .foot { color: var(--fg-muted); font-size: 10px; margin-top: 3px; }
-.card .issues { color: var(--err); }
+.card .next { color: var(--fg); font-size: 10px; line-height: 1.25; }
+.card .foot { color: var(--fg-muted); font-size: 9px; margin-top: auto; padding-top: 3px; }
+.card .issues { color: var(--err); font-weight: 600; }
