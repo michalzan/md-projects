@@ -7,7 +7,7 @@
   "bin": { "mudrovacky-mcp": "dist/server.js" },
   "scripts": {
     "build": "tsc -b",
-    "typecheck": "tsc -b --noEmit",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
     "start": "node dist/server.js",
     "test": "vitest run --passWithNoTests"
   },
