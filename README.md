@@ -2,6 +2,8 @@
 
 Local dashboard + MCP server that tracks personal hobby project progress from markdown notes.
 
+![Dashboard](docs/images/dashboard.png)
+
 ## Install
 
 ```bash
