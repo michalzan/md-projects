@@ -24,3 +24,30 @@ describe("parser — lastActivity", () => {
     expect(status.lastActivity.toISOString()).toBe(newer.toISOString());
   });
 });
+
+describe("parser — phase", () => {
+  it("extracts phase from 'Status: ...' line in README.md", () => {
+    const { root, cleanup } = makeTmpNotes({
+      "p/README.md": "# Proj\n\nSome text.\n\nStatus: Build phase.\n",
+    });
+    cleanupFns.push(cleanup);
+    const s = parseProjectStatus(join(root, "p"), ["README.md"]);
+    expect(s.phase).toBe("Build phase");
+  });
+
+  it("searches tech-spec.md if no README.md", () => {
+    const { root, cleanup } = makeTmpNotes({
+      "p/tech-spec.md": "Status: Research phase",
+    });
+    cleanupFns.push(cleanup);
+    const s = parseProjectStatus(join(root, "p"), ["tech-spec.md"]);
+    expect(s.phase).toBe("Research phase");
+  });
+
+  it("is undefined when no Status line exists", () => {
+    const { root, cleanup } = makeTmpNotes({ "p/notes.md": "# nothing" });
+    cleanupFns.push(cleanup);
+    const s = parseProjectStatus(join(root, "p"), ["notes.md"]);
+    expect(s.phase).toBeUndefined();
+  });
+});

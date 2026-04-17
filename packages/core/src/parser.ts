@@ -8,9 +8,27 @@ export function parseProjectStatus(projectPath: string, files: string[]): Projec
     : files
         .map(f => statSync(join(projectPath, f)).mtime)
         .sort((a, b) => b.getTime() - a.getTime())[0]!;
-  return { lastActivity };
+  return {
+    lastActivity,
+    phase: extractPhase(projectPath, files),
+  };
 }
 
 function readMd(projectPath: string, file: string): string {
   return readFileSync(join(projectPath, file), "utf8");
+}
+
+const PHASE_FILE_PRIORITY = ["README.md", "tech-spec.md", "design-brief.md"];
+
+function extractPhase(projectPath: string, files: string[]): string | undefined {
+  const candidates = PHASE_FILE_PRIORITY.filter(f => files.includes(f));
+  for (const cand of candidates) {
+    const match = readMd(projectPath, cand).match(/^Status:\s*(.+?)\.?\s*$/m);
+    if (match) return match[1]!.trim();
+  }
+  for (const f of files) {
+    const match = readMd(projectPath, f).match(/^Status:\s*(.+?)\.?\s*$/m);
+    if (match) return match[1]!.trim();
+  }
+  return undefined;
 }
