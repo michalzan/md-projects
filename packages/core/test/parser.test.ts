@@ -91,3 +91,26 @@ describe("parser — nextAction", () => {
     expect(s.nextAction).toBe("order capacitors");
   });
 });
+
+describe("parser — recentBuildLog", () => {
+  it("returns the latest dated entry body preview", () => {
+    const { root, cleanup } = makeTmpNotes({
+      "p/build-log.md": [
+        "# Build Log",
+        "",
+        "### 2025-01-10",
+        "",
+        "First work. Replaced caps.",
+        "",
+        "### 2025-03-22",
+        "",
+        "Second work. Measured 30mV output on V1.",
+        "",
+      ].join("\n"),
+    });
+    cleanupFns.push(cleanup);
+    const s = parseProjectStatus(join(root, "p"), ["build-log.md"]);
+    expect(s.recentBuildLog?.date).toBe("2025-03-22");
+    expect(s.recentBuildLog?.preview.startsWith("Second work. Measured")).toBe(true);
+  });
+});

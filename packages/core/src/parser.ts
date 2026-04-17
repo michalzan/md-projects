@@ -13,11 +13,28 @@ export function parseProjectStatus(projectPath: string, files: string[]): Projec
     phase: extractPhase(projectPath, files),
     checkboxes: extractCheckboxes(projectPath, files),
     nextAction: extractNextAction(projectPath, files),
+    recentBuildLog: extractRecentBuildLog(projectPath, files),
   };
 }
 
 function readMd(projectPath: string, file: string): string {
   return readFileSync(join(projectPath, file), "utf8");
+}
+
+function extractRecentBuildLog(projectPath: string, files: string[]): { date: string; preview: string } | undefined {
+  if (!files.includes("build-log.md")) return undefined;
+  const body = readMd(projectPath, "build-log.md");
+  const headingRE = /^#{2,3}\s+(\d{4}-\d{2}-\d{2})\s*$/gm;
+  let lastDate: string | undefined;
+  let lastIdx = -1;
+  for (const m of body.matchAll(headingRE)) {
+    const d = m[1]!;
+    if (!lastDate || d > lastDate) { lastDate = d; lastIdx = m.index! + m[0].length; }
+  }
+  if (!lastDate) return undefined;
+  const afterRaw = body.slice(lastIdx).trim();
+  const preview = afterRaw.split(/\r?\n\s*\n/)[0]!.replace(/\s+/g, " ").slice(0, 120);
+  return { date: lastDate, preview };
 }
 
 const NEXT_ACTION_FILE_PRIORITY = ["build-log.md", "README.md"];
