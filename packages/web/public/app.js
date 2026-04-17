@@ -21,20 +21,33 @@ async function initialFetch() {
 }
 function render() {
     countEl.textContent = String(state.size);
-    const projects = [...state.values()].sort((a, b) => a.id.localeCompare(b.id));
+    const byDomain = new Map();
+    for (const p of [...state.values()].sort((a, b) => a.id.localeCompare(b.id))) {
+        if (!byDomain.has(p.domain))
+            byDomain.set(p.domain, new Map());
+        const inner = byDomain.get(p.domain);
+        if (!inner.has(p.subdomain))
+            inner.set(p.subdomain, []);
+        inner.get(p.subdomain).push(p);
+    }
     appEl.innerHTML = "";
-    const grid = document.createElement("div");
-    grid.className = "grid";
-    projects.forEach(p => grid.appendChild(renderCard(p)));
-    appEl.appendChild(grid);
+    for (const [domain, subMap] of byDomain) {
+        const panel = document.createElement("section");
+        panel.className = "domain-panel";
+        panel.innerHTML = `<h2>${escape(domain)}</h2>`;
+        for (const [sub, projects] of subMap) {
+            if (sub)
+                panel.insertAdjacentHTML("beforeend", `<div class="subdomain">↳ ${escape(sub)}</div>`);
+            projects.forEach(p => panel.appendChild(renderCard(p)));
+        }
+        appEl.appendChild(panel);
+    }
 }
 function renderCard(p) {
     const card = document.createElement("article");
-    card.className = `card phase-${phaseClass(p.status.phase)} domain-${domainSlug(p.domain)}`;
+    card.className = `card phase-${phaseClass(p.status.phase)}`;
     card.dataset.projectId = p.id;
-    const location = p.subdomain ? `${p.domain} / ${p.subdomain}` : p.domain;
     card.innerHTML = `
-    <div class="domain-label">${escape(location)}</div>
     <h3>${escape(p.name)}</h3>
     ${p.status.phase ? `<div class="phase">${escape(p.status.phase)}</div>` : ""}
     ${p.status.checkboxes ? `
@@ -46,9 +59,6 @@ function renderCard(p) {
     </div>
   `;
     return card;
-}
-function domainSlug(domain) {
-    return domain.replace(/[^a-z0-9]/gi, "-").toLowerCase();
 }
 function phaseClass(phase) {
     if (!phase)
