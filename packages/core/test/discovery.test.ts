@@ -1,0 +1,26 @@
+import { describe, it, expect, afterEach } from "vitest";
+import { discoverProjects } from "../src/discovery.js";
+import { makeTmpNotes } from "./fixtures.js";
+
+let cleanupFns: Array<() => void> = [];
+afterEach(() => { cleanupFns.forEach(fn => fn()); cleanupFns = []; });
+
+describe("discoverProjects — flat project", () => {
+  it("finds a single project directly under a domain", () => {
+    const { root, cleanup } = makeTmpNotes({
+      "bikes/vulcan/tech-spec.md": "# Tech spec",
+    });
+    cleanupFns.push(cleanup);
+
+    const projects = discoverProjects(root);
+
+    expect(projects).toHaveLength(1);
+    expect(projects[0]).toMatchObject({
+      id: "bikes/vulcan",
+      name: "vulcan",
+      domain: "bikes",
+      subdomain: undefined,
+    });
+    expect(projects[0]!.files).toEqual(["tech-spec.md"]);
+  });
+});
