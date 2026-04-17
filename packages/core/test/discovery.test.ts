@@ -42,3 +42,38 @@ describe("discoverProjects — domain-as-project", () => {
     expect(projects[0]!.files).toContain("setup.md");
   });
 });
+
+describe("discoverProjects — sub-domain", () => {
+  it("recurses through sub-domain when intermediate dir has sibling projects", () => {
+    const { root, cleanup } = makeTmpNotes({
+      "physics/qs/boundary/drafts/thesis.md": "# Thesis",
+      "physics/qs/resolution/paper.md": "# Paper",
+      "physics/qs/README.md": "# qs shared",
+      "physics/qs/thermal/plan.md": "# Plan",
+    });
+    cleanupFns.push(cleanup);
+
+    const projects = discoverProjects(root).map(p => p.id).sort();
+
+    expect(projects).toEqual([
+      "physics/qs/boundary",
+      "physics/qs/resolution",
+      "physics/qs/thermal",
+    ]);
+  });
+
+  it("records subdomain on projects nested under a sub-domain", () => {
+    const { root, cleanup } = makeTmpNotes({
+      "guitar/pedals/fuzz/design.md": "# fuzz",
+      "guitar/pedals/violin/design.md": "# violin",
+      "guitar/pedals/branding.md": "# shared",
+    });
+    cleanupFns.push(cleanup);
+
+    const projects = discoverProjects(root);
+    for (const p of projects) {
+      expect(p.domain).toBe("guitar");
+      expect(p.subdomain).toBe("pedals");
+    }
+  });
+});
