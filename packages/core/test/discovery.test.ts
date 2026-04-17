@@ -92,3 +92,52 @@ describe("discoverProjects — .mudrovackyignore", () => {
     expect(ids).toEqual(["bikes/vulcan"]);
   });
 });
+
+describe("discoverProjects — end-to-end real-ish structure", () => {
+  it("produces the 16 projects matching the spec", () => {
+    const { root, cleanup } = makeTmpNotes({
+      "assistant/PERSONA.md": "#", "assistant/PROJECT.md": "#",
+      "assistant/plan/DAY_ZERO.md": "#",
+      "bikes/README.md": "#", "bikes/docs/brand.md": "#",
+      "bikes/vulcan-bobber-project/tech-spec.md": "#",
+      "digital-content/recommendation-engine/plan.md": "#",
+      "gamedev/power-cycle/01_CONCEPT.md": "#",
+      "guitar/marshall-rebuild/build-log.md": "#",
+      "guitar/pedals/branding.md": "#",
+      "guitar/pedals/dirty-violin-pedal/design.md": "#",
+      "guitar/pedals/fuzz-pedal/design.md": "#",
+      "guitar/pedals/white-voicing-pedal/design.md": "#",
+      "heat-pump/setup.md": "#", "heat-pump/resources/README.md": "#",
+      "physics/quantum-synthesis/README.md": "#",
+      "physics/quantum-synthesis/boundary-of-time/drafts/thesis.md": "#",
+      "physics/quantum-synthesis/resolution-theorem/paper.md": "#",
+      "physics/quantum-synthesis/spectral-edge-anomaly/results.md": "#",
+      "physics/quantum-synthesis/thermal-time/plan.md": "#",
+      "talks/plan.md": "#",
+      "wargaming/trench-crusade/army.md": "#",
+      "wargaming/wh40k/list.md": "#",
+    });
+    cleanupFns.push(cleanup);
+
+    const ids = discoverProjects(root).map(p => p.id).sort();
+
+    expect(ids).toEqual([
+      "assistant/assistant",
+      "bikes/vulcan-bobber-project",
+      "digital-content/recommendation-engine",
+      "gamedev/power-cycle",
+      "guitar/marshall-rebuild",
+      "guitar/pedals/dirty-violin-pedal",
+      "guitar/pedals/fuzz-pedal",
+      "guitar/pedals/white-voicing-pedal",
+      "heat-pump/heat-pump",
+      "physics/quantum-synthesis/boundary-of-time",
+      "physics/quantum-synthesis/resolution-theorem",
+      "physics/quantum-synthesis/spectral-edge-anomaly",
+      "physics/quantum-synthesis/thermal-time",
+      "talks/talks",
+      "wargaming/trench-crusade",
+      "wargaming/wh40k",
+    ]);
+  });
+});
