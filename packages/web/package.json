@@ -5,8 +5,8 @@
   "type": "module",
   "main": "dist/server.js",
   "scripts": {
-    "build": "tsc -b",
-    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "build": "tsc -b && tsc -p tsconfig.public.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.public.json",
     "dev": "tsx watch src/server.ts",
     "start": "node dist/server.js"
   },
