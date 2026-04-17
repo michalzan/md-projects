@@ -70,3 +70,24 @@ describe("parser — checkboxes", () => {
     expect(s.checkboxes).toBeUndefined();
   });
 });
+
+describe("parser — nextAction", () => {
+  it("returns first unchecked box from build-log.md first", () => {
+    const { root, cleanup } = makeTmpNotes({
+      "p/build-log.md": "- [x] done\n- [ ] test the bias\n- [ ] later",
+      "p/README.md": "- [ ] something else",
+    });
+    cleanupFns.push(cleanup);
+    const s = parseProjectStatus(join(root, "p"), ["build-log.md", "README.md"]);
+    expect(s.nextAction).toBe("test the bias");
+  });
+
+  it("falls back to 'Next steps' heading when no checkboxes", () => {
+    const { root, cleanup } = makeTmpNotes({
+      "p/README.md": "# P\n\n## Next steps\n\n- order capacitors\n- solder\n",
+    });
+    cleanupFns.push(cleanup);
+    const s = parseProjectStatus(join(root, "p"), ["README.md"]);
+    expect(s.nextAction).toBe("order capacitors");
+  });
+});

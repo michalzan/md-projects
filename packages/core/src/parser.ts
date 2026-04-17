@@ -12,11 +12,35 @@ export function parseProjectStatus(projectPath: string, files: string[]): Projec
     lastActivity,
     phase: extractPhase(projectPath, files),
     checkboxes: extractCheckboxes(projectPath, files),
+    nextAction: extractNextAction(projectPath, files),
   };
 }
 
 function readMd(projectPath: string, file: string): string {
   return readFileSync(join(projectPath, file), "utf8");
+}
+
+const NEXT_ACTION_FILE_PRIORITY = ["build-log.md", "README.md"];
+const NEXT_SECTION_HEADINGS = /^#{1,6}\s+(Next steps|Next|TODO|Plan)\s*$/im;
+
+function extractNextAction(projectPath: string, files: string[]): string | undefined {
+  const ordered = [
+    ...NEXT_ACTION_FILE_PRIORITY.filter(f => files.includes(f)),
+    ...files.filter(f => !NEXT_ACTION_FILE_PRIORITY.includes(f)).sort(),
+  ];
+  for (const f of ordered) {
+    const m = readMd(projectPath, f).match(/^\s*[-*]\s+\[\s\]\s+(.+)$/m);
+    if (m) return m[1]!.trim();
+  }
+  for (const f of ordered) {
+    const body = readMd(projectPath, f);
+    const headIdx = body.search(NEXT_SECTION_HEADINGS);
+    if (headIdx < 0) continue;
+    const after = body.slice(headIdx);
+    const bullet = after.match(/\n\s*[-*]\s+(.+)/);
+    if (bullet) return bullet[1]!.trim();
+  }
+  return undefined;
 }
 
 function extractCheckboxes(projectPath: string, files: string[]): { done: number; total: number } | undefined {
