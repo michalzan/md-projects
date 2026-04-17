@@ -88,3 +88,24 @@ describe("writer — toggleCheckbox", () => {
     await expect(toggleCheckbox({ filePath: join(root, "a.md"), line: 1 })).rejects.toThrow(/checkbox/i);
   });
 });
+
+describe("writer — setStatus", () => {
+  it("replaces existing Status: line", async () => {
+    const { root, cleanup } = makeTmpNotes({ "README.md": "# P\n\nStatus: Old\n\nMore text\n" });
+    cleanupFns.push(cleanup);
+    const { setStatus } = await import("../src/writer.js");
+    await setStatus({ filePath: join(root, "README.md"), phase: "Build phase" });
+    const body = readFileSync(join(root, "README.md"), "utf8");
+    expect(body).toContain("Status: Build phase");
+    expect(body).not.toContain("Status: Old");
+  });
+
+  it("inserts Status: when missing, after first H1", async () => {
+    const { root, cleanup } = makeTmpNotes({ "README.md": "# Title\n\nBody\n" });
+    cleanupFns.push(cleanup);
+    const { setStatus } = await import("../src/writer.js");
+    await setStatus({ filePath: join(root, "README.md"), phase: "Concept" });
+    const body = readFileSync(join(root, "README.md"), "utf8");
+    expect(body).toMatch(/# Title\n\nStatus: Concept\n/);
+  });
+});
