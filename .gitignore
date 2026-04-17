@@ -5,3 +5,5 @@ dist/
 .superpowers/
 coverage/
 *.tsbuildinfo
+.env
+.env.*
